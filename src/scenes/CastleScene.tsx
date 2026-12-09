@@ -1,35 +1,97 @@
-import React from 'react'
-import { Canvas } from '@react-three/fiber'
-import { Stars, Sparkles } from '@react-three/drei'
+import { useEffect, useMemo } from 'react'
+import * as THREE from 'three'
+import { useFrame } from '@react-three/fiber'
+import SkyDome from '../components/sky/SkyDome'
+import Stars from '../components/sky/Stars'
+import Moon from '../components/sky/Moon'
+import Fireflies from '../components/scene/Fireflies'
+import Lake from '../components/water/Lake'
+import Castle from '../components/castle/Castle'
+import { MOODS } from '../config/palette'
+import { useFairytale } from '../state/store'
+import { cameraRig, snapCamera } from '../three/cameraRig'
+import { chapterLocalProgress, easeInOut } from '../state/scroll'
 
-const CastleScene: React.FC = () => {
+const INDEX = 3
+
+/**
+ * Chapter IV — the castle by the starlit lake: rippling water with a
+ * moonlight path, twinkling tower windows, aurora curtains and a lone moon.
+ */
+export default function CastleScene() {
+  const quality = useFairytale((s) => s.quality)
+  const low = quality === 'low'
+  const mood = MOODS.castle
+
+  // far hills silhouetted against the sky
+  const hills = useMemo(
+    () =>
+      [
+        { pos: [-46, 9, -96] as [number, number, number], r: 36, h: 20, c: '#0A0F1C' },
+        { pos: [40, 12, -102] as [number, number, number], r: 44, h: 26, c: '#0B1120' },
+        { pos: [-8, 7, -110] as [number, number, number], r: 52, h: 18, c: '#0A0E1A' },
+      ].map((hill) => ({
+        ...hill,
+        mat: new THREE.MeshStandardMaterial({ color: hill.c, roughness: 1, flatShading: true }),
+      })),
+    [],
+  )
+  useEffect(() => () => hills.forEach((h) => h.mat.dispose()), [hills])
+
+  useEffect(() => {
+    snapCamera(new THREE.Vector3(0, 1.15, 15), new THREE.Vector3(9, 4.5, -42))
+  }, [])
+
+  useFrame((state) => {
+    const t = easeInOut(chapterLocalProgress(INDEX))
+    const time = state.clock.elapsedTime
+    cameraRig.position.set(
+      Math.sin(time * 0.13) * 0.5 + THREE.MathUtils.lerp(0, 2, t),
+      THREE.MathUtils.lerp(1.15, 5.8, t) + Math.sin(time * 0.33) * 0.14,
+      THREE.MathUtils.lerp(15, 10, t),
+    )
+    cameraRig.target.set(
+      THREE.MathUtils.lerp(9, 6, t),
+      THREE.MathUtils.lerp(4.5, 5.5, t),
+      THREE.MathUtils.lerp(-42, -46, t),
+    )
+  })
+
   return (
-    <div style={{ width: '100%', height: '100%', position: 'relative' }}>
-      <div style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}>
-        <Canvas camera={{ position: [0, 2, 10], fov: 60 }}>
-          <fog attach="fog" args={['#171B26', 5, 25]} />
-          <color attach="background" args={['#171B26']} />
-          <ambientLight intensity={0.2} />
-          <pointLight position={[0, 5, 5]} intensity={1} color="#C5A36B" />
-          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1, 0]}>
-            <planeGeometry args={[50, 50]} />
-            <meshStandardMaterial color="#11151c" />
-          </mesh>
-          <mesh position={[-4, 1, -10]}><cylinderGeometry args={[0.5, 0.7, 4, 8]} /><meshStandardMaterial color="#0f1219" /></mesh>
-          <mesh position={[4, 1, -10]}><cylinderGeometry args={[0.5, 0.7, 4, 8]} /><meshStandardMaterial color="#0f1219" /></mesh>
-          <mesh position={[0, 2, -12]}><cylinderGeometry args={[0.8, 1, 6, 8]} /><meshStandardMaterial color="#0f1219" /></mesh>
-          <Stars radius={100} depth={50} count={3000} factor={4} saturation={0} fade speed={0.5} />
-          <Sparkles count={100} scale={12} size={2} speed={0.4} opacity={0.5} color="#C5A36B" />
-        </Canvas>
-      </div>
-      <div style={{ position: 'relative', zIndex: 1, padding: '6rem 2rem', minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-        <h2 className="chapter-title" style={{ fontSize: '2.5rem', marginBottom: '0.5rem' }}>Chapter Three: A Thousand Tomorrows</h2>
-        <p className="emotional-text">Our Dreams Together</p>
-        <div style={{ maxWidth: '700px', background: 'rgba(232, 217, 195, 0.05)', border: '1px solid rgba(197, 163, 107, 0.2)', borderRadius: '8px', padding: '3rem', marginTop: '2rem' }}>
-          <p className="body-text" style={{ fontSize: '1.2rem', lineHeight: '2' }}>When I think of our future, my heart fills with excitement...</p>
-        </div>
-      </div>
-    </div>
+    <>
+      <color attach="background" args={[mood.skyBottom]} />
+      <fogExp2 attach="fog" args={[mood.fog, mood.fogDensity]} />
+      <SkyDome mood={mood} />
+      <Stars count={low ? 900 : 1700} />
+      <Moon position={[-30, 36, -75]} radius={2.6} />
+
+      <ambientLight intensity={0.5} color="#2A3C66" />
+      <directionalLight position={[-24, 30, -60]} intensity={0.9} color="#BFD4FF" />
+
+      <Lake
+        deep="#0A1626"
+        shallow="#1C3A5E"
+        skyColor={mood.skyHorizon}
+        lightDir={[-30, 36, -75]}
+        lightColor="#BFD4FF"
+      />
+
+      <Castle position={[11, 0, -48]} scale={1.35} />
+
+      {hills.map((h, i) => (
+        <mesh key={i} position={h.pos} material={h.mat}>
+          <coneGeometry args={[h.r, h.h, 6]} />
+        </mesh>
+      ))}
+
+      <Fireflies
+        count={low ? 110 : 200}
+        area={[28, 1.6, 26]}
+        yBase={0.5}
+        color="#9FD8FF"
+        size={8}
+        speed={0.5}
+      />
+    </>
   )
 }
-export default CastleScene

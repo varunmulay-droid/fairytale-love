@@ -1,61 +1,138 @@
-import React from 'react'
-import { Canvas } from '@react-three/fiber'
-import { Stars, Sparkles } from '@react-three/drei'
-import { useStoryStore } from '../store/storyStore'
+import { useEffect, useMemo } from 'react'
+import * as THREE from 'three'
+import { useFrame } from '@react-three/fiber'
+import SkyDome from '../components/sky/SkyDome'
+import Stars from '../components/sky/Stars'
+import Fireflies from '../components/scene/Fireflies'
+import GodRays from '../components/scene/GodRays'
+import GroundMist from '../components/scene/GroundMist'
+import Trees, { HeroTree, plantForest } from '../components/scene/Trees'
+import Butterflies from '../components/scene/Butterflies'
+import { createGround, fbm2 } from '../three/terrain'
+import { MOODS } from '../config/palette'
+import { useFairytale } from '../state/store'
+import { cameraRig, snapCamera } from '../three/cameraRig'
+import { chapterLocalProgress, easeInOut } from '../state/scroll'
 
-const Tree: React.FC<{ position: [number, number, number] }> = ({ position }) => (
-  <group position={position}>
-    <mesh position={[0, 1, 0]}>
-      <cylinderGeometry args={[0.1, 0.1, 2, 8]} />
-      <meshStandardMaterial color="#1a1510" />
-    </mesh>
-    <mesh position={[0, 2.5, 0]}>
-      <coneGeometry args={[0.8, 3, 8]} />
-      <meshStandardMaterial color="#1e3329" />
-    </mesh>
-    <mesh position={[0, 3.5, 0]}>
-      <coneGeometry args={[0.6, 2, 8]} />
-      <meshStandardMaterial color="#263D35" />
-    </mesh>
-  </group>
-)
+const INDEX = 0
 
-const ForestScene: React.FC = () => {
-  const { setCurrentChapter } = useStoryStore()
+/** The winding path through the trees. */
+const pathX = (z: number) => Math.sin(z * 0.08) * 3.5
 
-  return (
-    <div className="scene-fullscreen">
-      <Canvas camera={{ position: [0, 1, 8], fov: 60 }}>
-        <fog attach="fog" args={['#171B26', 2, 18]} />
-        <color attach="background" args={['#171B26']} />
-        <ambientLight intensity={0.2} />
-        <pointLight position={[5, 5, 5]} intensity={1} color="#C5A36B" />
-        
-        {/* 3D Ground */}
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1, 0]}>
-          <planeGeometry args={[50, 50]} />
-          <meshStandardMaterial color="#11151c" />
-        </mesh>
-
-        {/* 3D Trees */}
-        <Tree position={[-4, -1, -5]} />
-        <Tree position={[5, -1, -8]} />
-        <Tree position={[-6, -1, -10]} />
-        <Tree position={[7, -1, -4]} />
-
-        <Stars radius={50} depth={30} count={2000} factor={3} saturation={0} fade speed={1} />
-        <Sparkles count={150} scale={15} size={3} speed={0.4} opacity={0.6} color="#C5A36B" />
-      </Canvas>
-      
-      <div className="overlay-content">
-        <h1 className="chapter-title main-title">A Story Written in the Stars</h1>
-        <p className="emotional-text">A little world, created just for you.</p>
-        <button className="btn-primary" onClick={() => setCurrentChapter('storybook')}>
-          Enter Our Fairytale
-        </button>
-      </div>
-    </div>
-  )
+const smoothstep01 = (v: number, a: number, b: number) => {
+  const t = Math.min(1, Math.max(0, (v - a) / (b - a)))
+  return t * t * (3 - 2 * t)
 }
 
-export default ForestScene
+/**
+ * Chapter I — the enchanted forest at dawn: mossy hills, a winding path,
+ * wind-swaying trees, god rays, drifting mist and rising fireflies.
+ */
+export default function ForestScene() {
+  const quality = useFairytale((s) => s.quality)
+  const low = quality === 'low'
+  const mood = MOODS.forest
+
+  const ground = useMemo(() => {
+    const moss = new THREE.Color('#1E3329')
+    const mossLight = new THREE.Color('#2E4A38')
+    const dirt = new THREE.Color('#574433')
+    const tmp = new THREE.Color()
+    return createGround({
+      size: 150,
+      segments: 72,
+      amp: 1.1,
+      seed: 3,
+      mask: (x, z) => 1 - (1 - smoothstep01(Math.abs(x - pathX(z)), 1.8, 3.6)) * 0.85,
+      colorAt: (x, z, h) => {
+        const n = fbm2(x * 0.09, z * 0.09, 3)
+        tmp.copy(moss).lerp(mossLight, n)
+        const pathFactor = 1 - smoothstep01(Math.abs(x - pathX(z)), 1.6, 3.2)
+        tmp.lerp(dirt, pathFactor * 0.85)
+        tmp.multiplyScalar(1 - THREE.MathUtils.clamp(h * 0.22, 0, 0.25))
+        return tmp
+      },
+    })
+  }, [])
+
+  const groundMat = useMemo(
+    () => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }),
+    [],
+  )
+
+  useEffect(
+    () => () => {
+      ground.geometry.dispose()
+      groundMat.dispose()
+    },
+    [ground, groundMat],
+  )
+
+  const placement = useMemo(
+    () =>
+      plantForest({
+        count: low ? 34 : 58,
+        seed: 9,
+        innerR: 10,
+        outerR: 44,
+        keepClear: (x, z) =>
+          Math.abs(x - pathX(z)) < 5.5 || // the path
+          x * x + (z + 16) * (z + 16) < 49, // the clearing around the hero tree
+      }),
+    [low],
+  )
+
+  useEffect(() => {
+    snapCamera(new THREE.Vector3(0, 5.6, 24), new THREE.Vector3(0, 2.6, -8))
+  }, [])
+
+  useFrame((state) => {
+    const t = easeInOut(chapterLocalProgress(INDEX))
+    const time = state.clock.elapsedTime
+    cameraRig.position.set(
+      Math.sin(time * 0.16) * 0.4,
+      THREE.MathUtils.lerp(5.6, 2.7, t) + Math.sin(time * 0.4) * 0.16,
+      THREE.MathUtils.lerp(24, 9.5, t),
+    )
+    cameraRig.target.set(
+      Math.sin(time * 0.11) * 0.5,
+      THREE.MathUtils.lerp(2.6, 3.0, t),
+      THREE.MathUtils.lerp(-8, -12, t),
+    )
+  })
+
+  return (
+    <>
+      <color attach="background" args={[mood.skyBottom]} />
+      <fogExp2 attach="fog" args={[mood.fog, mood.fogDensity]} />
+      <SkyDome mood={mood} />
+      <Stars count={low ? 200 : 380} />
+
+      <hemisphereLight args={['#4A6B85', '#1B2B1F', 0.55]} />
+      <directionalLight position={[-20, 24, -30]} intensity={1.5} color="#FFC97A" />
+      <ambientLight intensity={0.22} color="#33506B" />
+
+      <mesh geometry={ground.geometry} material={groundMat} />
+      <Trees placement={placement} heightAt={ground.heightAt} />
+      <HeroTree position={[0, 0, -16]} heightAt={ground.heightAt} />
+
+      <GodRays
+        count={low ? 5 : 8}
+        origin={[-9, 14, -14]}
+        spread={13}
+        length={17}
+        intensity={0.4}
+        lean={-0.34}
+      />
+      <Fireflies count={low ? 240 : 520} area={[24, 3.4, 22]} yBase={0.35} color="#FFD98C" size={11} />
+      <GroundMist color="#8FA8BC" />
+      <Butterflies
+        count={2}
+        colors={[['#3EDDC4', '#BFF3E8']]}
+        center={[3, 2.4, -6]}
+        radius={[6, 5]}
+        height={1}
+      />
+    </>
+  )
+}

@@ -1,22 +1,509 @@
+/* ==========================================================================
+   A Story Written in the Stars — for Shravani
+   Palette and type carried over from chapter one of this project.
+   ========================================================================== */
+
 :root {
-  --midnight-blue: #171B26;
-  --antique-gold: #C5A36B;
-  --warm-parchment: #E8D9C3;
-  --dusty-rose: #A96F78;
-  --font-title: 'Playfair Display', serif;
-  --font-chapter: 'Cormorant Garamond', serif;
-  --font-body: 'Lato', sans-serif;
+  --midnight-blue: #171b26;
+  --antique-gold: #c5a36b;
+  --warm-parchment: #e8d9c3;
+  --dusty-rose: #a96f78;
+  --font-script: 'Great Vibes', 'Cormorant Garamond', cursive;
+  --font-chapter: 'Cormorant Garamond', Georgia, serif;
+  --font-body: 'Lato', 'Helvetica Neue', sans-serif;
 }
-* { margin: 0; padding: 0; box-sizing: border-box; }
-body { font-family: var(--font-body); background-color: var(--midnight-blue); color: var(--warm-parchment); overflow: hidden; }
-.scene-container { width: 100vw; height: 100vh; position: relative; }
-.scene-fullscreen { width: 100%; height: 100%; position: relative; }
-.overlay-content { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; z-index: 10; text-align: center; padding: 2rem; }
-.overlay-content.bottom { justify-content: flex-end; padding-bottom: 10%; }
-.main-title { font-family: var(--font-title); font-size: clamp(2.5rem, 6vw, 5rem); color: var(--antique-gold); text-shadow: 0 0 40px rgba(197, 163, 107, 0.5); margin-bottom: 1rem; }
-.emotional-text { font-family: var(--font-chapter); font-style: italic; font-size: clamp(1.2rem, 2.5vw, 1.8rem); color: var(--dusty-rose); margin-bottom: 3rem; }
-.btn-primary { pointer-events: auto; background: rgba(197, 163, 107, 0.15); border: 2px solid var(--antique-gold); color: var(--antique-gold); padding: 1rem 3rem; font-family: var(--font-chapter); font-size: 1.2rem; cursor: pointer; border-radius: 4px; transition: all 0.3s ease; }
-.btn-primary:hover { background: rgba(197, 163, 107, 0.3); transform: translateY(-2px); }
-.loading-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--midnight-blue); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 9999; }
-.body-text { font-family: var(--font-body); font-size: 1rem; color: var(--warm-parchment); }
-.chapter-title { font-family: var(--font-chapter); color: var(--antique-gold); }
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: auto;
+  background: var(--midnight-blue);
+}
+
+html.is-loading {
+  overflow: hidden;
+  height: 100%;
+}
+
+body {
+  font-family: var(--font-body);
+  background: var(--midnight-blue);
+  color: var(--warm-parchment);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+button {
+  font-family: inherit;
+}
+
+/* ---- layers -------------------------------------------------------------- */
+
+.app-root {
+  position: relative;
+}
+
+.canvas-holder {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+
+.canvas-holder canvas {
+  display: block;
+  touch-action: pan-y;
+}
+
+/* invisible anchors that give the story its scroll length */
+.scroll-anchors {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.anchor {
+  height: 175vh;
+}
+
+.anchor-end {
+  height: 225vh;
+}
+
+/* ---- opening veil -------------------------------------------------------- */
+
+.loading-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.4rem;
+  background:
+    radial-gradient(120% 90% at 50% 30%, rgba(197, 163, 107, 0.08), transparent 60%),
+    var(--midnight-blue);
+  transition: opacity 1.2s ease, visibility 1.2s ease;
+}
+
+.loading-screen.is-done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.loading-script {
+  font-family: var(--font-script);
+  font-size: clamp(2rem, 6vw, 3.4rem);
+  color: var(--antique-gold);
+  text-shadow: 0 0 34px rgba(197, 163, 107, 0.45);
+  animation: breathe 3.2s ease-in-out infinite;
+}
+
+.loading-caption {
+  font-family: var(--font-chapter);
+  font-style: italic;
+  font-size: clamp(0.95rem, 2vw, 1.1rem);
+  letter-spacing: 0.22em;
+  color: rgba(232, 217, 195, 0.55);
+}
+
+.loading-line {
+  width: min(220px, 42vw);
+  height: 1px;
+  background: rgba(197, 163, 107, 0.18);
+  overflow: hidden;
+  border-radius: 2px;
+}
+
+.loading-line span {
+  display: block;
+  width: 38%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, var(--antique-gold), transparent);
+  animation: slide 1.6s ease-in-out infinite;
+}
+
+@keyframes slide {
+  from {
+    transform: translateX(-120%);
+  }
+  to {
+    transform: translateX(340%);
+  }
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0.75;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* ---- title card (chapter zero) ------------------------------------------- */
+
+.title-card {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2rem;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* children carry the entrance animation — never the container itself,
+   or the CSS fill-mode would override GSAP's scroll-driven fade */
+.title-card > * {
+  animation: rise-in 1.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.title-card .subtitle {
+  animation-delay: 0.25s;
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.eyebrow {
+  font-family: var(--font-body);
+  font-weight: 300;
+  font-size: clamp(0.62rem, 1.6vw, 0.78rem);
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  color: rgba(197, 163, 107, 0.8);
+  margin-bottom: 1.1rem;
+}
+
+.script-title {
+  font-family: var(--font-script);
+  font-weight: 400;
+  font-size: clamp(3.4rem, 11vw, 7rem);
+  line-height: 1.1;
+  color: var(--antique-gold);
+  text-shadow:
+    0 0 26px rgba(197, 163, 107, 0.5),
+    0 0 90px rgba(197, 163, 107, 0.25);
+}
+
+.subtitle {
+  margin-top: 0.9rem;
+  font-family: var(--font-chapter);
+  font-style: italic;
+  font-size: clamp(1.1rem, 2.6vw, 1.5rem);
+  color: rgba(232, 217, 195, 0.85);
+}
+
+.scroll-hint {
+  position: absolute;
+  bottom: max(4.5vh, 28px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-chapter);
+  font-style: italic;
+  font-size: 0.95rem;
+  letter-spacing: 0.14em;
+  color: rgba(232, 217, 195, 0.66);
+}
+
+.scroll-hint svg {
+  color: var(--antique-gold);
+  animation: bob 2.1s ease-in-out infinite;
+}
+
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.65;
+  }
+  50% {
+    transform: translateY(7px);
+    opacity: 1;
+  }
+}
+
+/* ---- chapter text -------------------------------------------------------- */
+
+.chapter-text {
+  position: fixed;
+  left: 50%;
+  bottom: 11vh;
+  z-index: 10;
+  width: min(680px, 88vw);
+  transform: translateX(-50%);
+  text-align: center;
+  pointer-events: none;
+  user-select: none;
+}
+
+.chapter-eyebrow {
+  font-family: var(--font-body);
+  font-weight: 300;
+  font-size: clamp(0.6rem, 1.5vw, 0.74rem);
+  letter-spacing: 0.38em;
+  text-transform: uppercase;
+  color: rgba(197, 163, 107, 0.9);
+  margin-bottom: 0.75rem;
+}
+
+.chapter-title {
+  font-family: var(--font-chapter);
+  font-weight: 600;
+  font-size: clamp(2.1rem, 5vw, 3.3rem);
+  line-height: 1.15;
+  color: var(--warm-parchment);
+  text-shadow: 0 2px 28px rgba(4, 6, 12, 0.85);
+  margin-bottom: 1.1rem;
+}
+
+.chapter-line {
+  font-family: var(--font-chapter);
+  font-style: italic;
+  font-size: clamp(1.02rem, 2.3vw, 1.3rem);
+  line-height: 1.75;
+  color: rgba(232, 217, 195, 0.92);
+  text-shadow: 0 2px 22px rgba(4, 6, 12, 0.9);
+}
+
+.chapter-line + .chapter-line {
+  margin-top: 0.65rem;
+}
+
+/* ---- finale -------------------------------------------------------------- */
+
+.finale {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2rem 1.4rem;
+  pointer-events: none;
+  user-select: none;
+}
+
+.finale-letter {
+  max-width: 620px;
+}
+
+.finale-greeting {
+  font-family: var(--font-script);
+  font-size: clamp(2.2rem, 6vw, 3.4rem);
+  color: var(--antique-gold);
+  text-shadow: 0 0 30px rgba(197, 163, 107, 0.4);
+  margin-bottom: 1.2rem;
+}
+
+.finale-body {
+  font-family: var(--font-chapter);
+  font-style: italic;
+  font-size: clamp(1.05rem, 2.4vw, 1.32rem);
+  line-height: 1.8;
+  color: rgba(232, 217, 195, 0.92);
+  text-shadow: 0 2px 22px rgba(4, 6, 12, 0.9);
+}
+
+.finale-sign {
+  margin-top: 1.3rem;
+  font-family: var(--font-chapter);
+  font-style: italic;
+  font-size: clamp(1rem, 2.2vw, 1.2rem);
+  color: rgba(232, 217, 195, 0.8);
+}
+
+.finale-signature {
+  display: block;
+  font-family: var(--font-script);
+  font-size: clamp(1.7rem, 4.4vw, 2.4rem);
+  color: var(--dusty-rose);
+  text-shadow: 0 0 22px rgba(169, 111, 120, 0.5);
+  margin-top: 0.35rem;
+}
+
+.finale-ask {
+  margin-top: 2.6rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.2rem;
+  transition: opacity 0.9s ease;
+}
+
+.finale-question {
+  font-family: var(--font-chapter);
+  font-style: italic;
+  font-size: clamp(1.05rem, 2.4vw, 1.3rem);
+  color: rgba(232, 217, 195, 0.88);
+  text-shadow: 0 2px 22px rgba(4, 6, 12, 0.9);
+}
+
+.btn-yes {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.95rem 2.3rem;
+  font-family: var(--font-chapter);
+  font-size: clamp(1.05rem, 2.4vw, 1.25rem);
+  letter-spacing: 0.08em;
+  color: var(--antique-gold);
+  background: rgba(197, 163, 107, 0.08);
+  border: 1.5px solid rgba(197, 163, 107, 0.75);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.35s ease, box-shadow 0.35s ease, transform 0.35s ease;
+}
+
+.btn-yes:hover,
+.btn-yes:focus-visible {
+  background: rgba(197, 163, 107, 0.2);
+  box-shadow: 0 0 34px rgba(197, 163, 107, 0.35);
+  transform: translateY(-2px);
+  outline: none;
+}
+
+.btn-yes:active {
+  transform: scale(0.97);
+}
+
+.finale-ask.is-accepted {
+  animation: rise-in 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.afterglow {
+  font-family: var(--font-script);
+  font-size: clamp(1.6rem, 4.6vw, 2.6rem);
+  color: var(--antique-gold);
+  text-shadow: 0 0 30px rgba(197, 163, 107, 0.5);
+}
+
+.btn-replay {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+  padding: 0.6rem 1.5rem;
+  font-family: var(--font-chapter);
+  font-size: 0.98rem;
+  letter-spacing: 0.1em;
+  color: rgba(232, 217, 195, 0.75);
+  background: transparent;
+  border: 1px solid rgba(197, 163, 107, 0.4);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color 0.3s ease, border-color 0.3s ease;
+}
+
+.btn-replay:hover {
+  color: var(--antique-gold);
+  border-color: var(--antique-gold);
+}
+
+/* ---- chapter dots -------------------------------------------------------- */
+
+.dots {
+  position: fixed;
+  right: clamp(14px, 2.6vw, 30px);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.dot {
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(197, 163, 107, 0.55);
+  background: rgba(23, 27, 38, 0.35);
+  cursor: pointer;
+  transition: background 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+}
+
+.dot:hover {
+  transform: scale(1.25);
+}
+
+.dot.is-active {
+  background: var(--antique-gold);
+  box-shadow: 0 0 12px rgba(197, 163, 107, 0.8);
+}
+
+/* ---- golden veil (scene transitions) ------------------------------------- */
+
+.veil {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(120% 100% at 50% 40%, rgba(197, 163, 107, 0.22) 0%, rgba(23, 27, 38, 0.9) 58%, #171b26 100%);
+  transition: opacity 0.62s ease-out;
+}
+
+.veil.is-on {
+  opacity: 1;
+  transition: opacity 0.42s ease-in;
+}
+
+/* ---- responsive ---------------------------------------------------------- */
+
+@media (max-width: 640px) {
+  .dots {
+    right: 50%;
+    transform: translate(50%, 0);
+    top: auto;
+    bottom: max(2.6vh, 16px);
+    flex-direction: row;
+    gap: 12px;
+  }
+
+  .chapter-text {
+    bottom: 15vh;
+  }
+
+  .finale {
+    justify-content: flex-start;
+    padding-top: 16vh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-hint svg,
+  .loading-script,
+  .loading-line span {
+    animation: none;
+  }
+}

@@ -1,73 +1,80 @@
-import React, { useRef, useState } from 'react'
-import { Canvas, useFrame } from '@react-three/fiber'
-import { Sparkles, Float } from '@react-three/drei'
+import { useEffect, useMemo } from 'react'
 import * as THREE from 'three'
-import { useStoryStore } from '../store/storyStore'
+import { useFrame } from '@react-three/fiber'
+import SkyDome from '../components/sky/SkyDome'
+import Stars from '../components/sky/Stars'
+import Fireflies from '../components/scene/Fireflies'
+import GroundMist from '../components/scene/GroundMist'
+import Storybook from '../components/book/Storybook'
+import { MOODS } from '../config/palette'
+import { useFairytale } from '../state/store'
+import { cameraRig, snapCamera } from '../three/cameraRig'
+import { chapterLocalProgress, easeInOut } from '../state/scroll'
 
-const Book3D: React.FC = () => {
-  const { openBook, setCurrentChapter } = useStoryStore()
-  const [isOpen, setIsOpen] = useState(false)
-  const coverRef = useRef<THREE.Group>(null)
+const INDEX = 1
 
-  useFrame((state, delta) => {
-    if (coverRef.current) {
-      const targetRotation = isOpen ? -Math.PI + 0.3 : 0
-      coverRef.current.rotation.y = THREE.MathUtils.lerp(coverRef.current.rotation.y, targetRotation, delta * 2)
-    }
+/**
+ * Chapter II — the Book of Us: an ancient tome floating in the dark,
+ * opening as you scroll, writing itself in golden light.
+ */
+export default function BookScene() {
+  const quality = useFairytale((s) => s.quality)
+  const low = quality === 'low'
+  const mood = MOODS.book
+
+  const floorGeo = useMemo(() => {
+    const g = new THREE.CircleGeometry(30, 48)
+    g.rotateX(-Math.PI / 2)
+    return g
+  }, [])
+  const floorMat = useMemo(
+    () => new THREE.MeshStandardMaterial({ color: '#0C0A14', roughness: 1 }),
+    [],
+  )
+  useEffect(
+    () => () => {
+      floorGeo.dispose()
+      floorMat.dispose()
+    },
+    [floorGeo, floorMat],
+  )
+
+  useEffect(() => {
+    snapCamera(new THREE.Vector3(0, 3.5, 8.6), new THREE.Vector3(0, 2.0, 0))
+  }, [])
+
+  useFrame((state) => {
+    const t = easeInOut(chapterLocalProgress(INDEX))
+    const time = state.clock.elapsedTime
+    cameraRig.position.set(
+      Math.sin(t * Math.PI) * 1.5 + Math.sin(time * 0.21) * 0.25,
+      THREE.MathUtils.lerp(3.5, 2.75, t) + Math.sin(time * 0.35) * 0.12,
+      THREE.MathUtils.lerp(8.6, 5.3, t),
+    )
+    cameraRig.target.set(0, THREE.MathUtils.lerp(2.0, 2.2, t), 0)
   })
 
-  const handleClick = () => {
-    if (!isOpen) {
-      setIsOpen(true)
-      openBook()
-      setTimeout(() => setCurrentChapter('beginning'), 2000)
-    }
-  }
-
   return (
-    <Float speed={2} rotationIntensity={0.2} floatIntensity={0.5}>
-      <group onClick={handleClick} scale={1.2}>
-        <mesh position={[0, 0, -0.15]} castShadow>
-          <boxGeometry args={[3, 4, 0.1]} />
-          <meshStandardMaterial color="#1a2e25" roughness={0.8} />
-        </mesh>
-        <mesh position={[0, 0, 0]}>
-          <boxGeometry args={[2.8, 3.8, 0.25]} />
-          <meshStandardMaterial color="#E8D9C3" roughness={0.9} />
-        </mesh>
-        <group position={[-1.5, 0, 0.15]}>
-          <group ref={coverRef}>
-            <mesh position={[1.5, 0, 0]} castShadow>
-              <boxGeometry args={[3, 4, 0.1]} />
-              <meshStandardMaterial color="#263D35" roughness={0.7} metalness={0.1} />
-            </mesh>
-            <mesh position={[1.5, 0, 0.06]}>
-              <ringGeometry args={[0.8, 1, 32]} />
-              <meshStandardMaterial color="#C5A36B" metalness={0.8} roughness={0.2} />
-            </mesh>
-          </group>
-        </group>
-      </group>
-    </Float>
+    <>
+      <color attach="background" args={[mood.skyBottom]} />
+      <fogExp2 attach="fog" args={[mood.fog, mood.fogDensity]} />
+      <SkyDome mood={mood} />
+      <Stars count={low ? 220 : 420} />
+
+      <ambientLight intensity={0.3} color="#26203A" />
+      <spotLight position={[3, 10, 4]} angle={0.5} penumbra={1} intensity={8} color="#E8B36B" decay={0} />
+      <directionalLight position={[-6, 4, -6]} intensity={0.5} color="#5A6FB8" />
+
+      <mesh geometry={floorGeo} material={floorMat} />
+      <Storybook sceneIndex={INDEX} />
+      <Fireflies count={low ? 70 : 130} area={[4.5, 2.4, 4.5]} yBase={0.8} color="#E8B36B" size={7} speed={0.6} />
+      <GroundMist
+        color="#3A3450"
+        layers={[
+          { y: 0.3, opacity: 0.3, size: 34 },
+          { y: 0.9, opacity: 0.2, size: 40 },
+        ]}
+      />
+    </>
   )
 }
-
-const BookScene: React.FC = () => {
-  return (
-    <div className="scene-fullscreen">
-      <Canvas camera={{ position: [0, 0, 8], fov: 45 }}>
-        <fog attach="fog" args={['#171B26', 5, 20]} />
-        <color attach="background" args={['#171B26']} />
-        <ambientLight intensity={0.3} />
-        <spotLight position={[5, 5, 5]} angle={0.5} penumbra={1} intensity={2} color="#C5A36B" />
-        <Book3D />
-        <Sparkles count={100} scale={8} size={2} speed={0.4} opacity={0.6} color="#C5A36B" />
-      </Canvas>
-      <div className="overlay-content bottom">
-        <p className="emotional-text">Click the book to open our story...</p>
-      </div>
-    </div>
-  )
-}
-
-export default BookScene

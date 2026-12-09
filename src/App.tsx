@@ -1,51 +1,51 @@
-import React, { useEffect } from 'react'
-import { useStoryStore } from './store/storyStore'
-import ForestScene from './scenes/ForestScene'
-import BookScene from './scenes/BookScene'
-import ChapterPage from './components/ChapterPage'
-import MemoryScene from './scenes/MemoryScene'
-import CastleScene from './scenes/CastleScene'
-import FinalScene from './scenes/FinalScene'
-import Navigation from './components/Navigation'
-import './styles/global.css'
+import { useEffect } from 'react'
+import Experience from './three/Experience'
+import SmoothScroll from './scroll/SmoothScroll'
+import LoadingScreen from './ui/LoadingScreen'
+import TitleCard from './ui/TitleCard'
+import ChapterText from './ui/ChapterText'
+import ChapterDots from './ui/ChapterDots'
+import FinaleUI from './ui/FinaleUI'
+import TransitionVeil from './ui/TransitionVeil'
+import { useFairytale } from './state/store'
 
-const App: React.FC = () => {
-  const { currentChapter, isLoading, setLoading } = useStoryStore()
+export default function App() {
+  const started = useFairytale((s) => s.started)
+  const canvasReady = useFairytale((s) => s.canvasReady)
 
+  // lock the page while the opening veil is up
   useEffect(() => {
-    const timer = setTimeout(() => setLoading(false), 1500)
-    return () => clearTimeout(timer)
-  }, [setLoading])
+    document.documentElement.classList.toggle('is-loading', !started)
+  }, [started])
 
-  if (isLoading) {
-    return (
-      <div className="loading-screen">
-        <h1 className="chapter-title">A Story Written in the Stars</h1>
-        <p className="body-text">Preparing your fairytale...</p>
-      </div>
-    )
-  }
-
-  const renderScene = () => {
-    switch (currentChapter) {
-      case 'entrance': return <ForestScene />
-      case 'storybook': return <BookScene />
-      case 'beginning': return <ChapterPage chapterId="beginning" />
-      case 'memories': return <MemoryScene />
-      case 'tomorrows': return <CastleScene />
-      case 'final': return <FinalScene />
-      default: return <ForestScene />
-    }
-  }
+  // lift the veil shortly after the first WebGL frame
+  useEffect(() => {
+    if (!canvasReady) return
+    const t = setTimeout(() => useFairytale.getState().begin(), 1500)
+    return () => clearTimeout(t)
+  }, [canvasReady])
 
   return (
-    <>
-      <Navigation />
-      <main className="scene-container">
-        {renderScene()}
-      </main>
-    </>
+    <div className="app-root">
+      <div className="canvas-holder" aria-hidden="true">
+        <Experience />
+      </div>
+
+      <SmoothScroll />
+
+      {started && (
+        <>
+          <TitleCard />
+          <ChapterText index={1} />
+          <ChapterText index={2} />
+          <ChapterText index={3} />
+          <FinaleUI />
+          <ChapterDots />
+        </>
+      )}
+
+      <TransitionVeil />
+      <LoadingScreen />
+    </div>
   )
 }
-
-export default App
