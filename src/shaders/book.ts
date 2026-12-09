@@ -61,7 +61,7 @@ void main() {
               * smoothstep(0.08, 0.18, vUv.y) * smoothstep(0.92, 0.82, vUv.y);
   float words = dash * lit * margin * uGlow * flicker;
 
-  vec3 col = paper + vec3(1.0, 0.83, 0.5) * words * 1.8;
+  vec3 col = paper + vec3(1.0, 0.72, 0.82) * words * 1.8;
 
   // the heart sigil blooming in the middle of the page
   vec2 hp = (vUv - vec2(0.5, 0.56)) * vec2(1.0, 1.25);

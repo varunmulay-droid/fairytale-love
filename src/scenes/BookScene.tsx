@@ -59,15 +59,15 @@ export default function BookScene() {
       <color attach="background" args={[mood.skyBottom]} />
       <fogExp2 attach="fog" args={[mood.fog, mood.fogDensity]} />
       <SkyDome mood={mood} />
-      <Stars count={low ? 220 : 420} />
+      <Stars count={low ? 180 : 300} />
 
-      <ambientLight intensity={0.3} color="#26203A" />
-      <spotLight position={[3, 10, 4]} angle={0.5} penumbra={1} intensity={8} color="#E8B36B" decay={0} />
-      <directionalLight position={[-6, 4, -6]} intensity={0.5} color="#5A6FB8" />
+      <ambientLight intensity={0.3} color="#2E2038" />
+      <spotLight position={[3, 10, 4]} angle={0.5} penumbra={1} intensity={8} color="#F0B0C8" decay={0} />
+      <directionalLight position={[-6, 4, -6]} intensity={0.5} color="#6A5FB8" />
 
       <mesh geometry={floorGeo} material={floorMat} />
       <Storybook sceneIndex={INDEX} />
-      <Fireflies count={low ? 70 : 130} area={[4.5, 2.4, 4.5]} yBase={0.8} color="#E8B36B" size={7} speed={0.6} />
+      <Fireflies count={low ? 50 : 100} area={[4.5, 2.4, 4.5]} yBase={0.8} color="#F0B4CC" size={7} speed={0.6} />
       <GroundMist
         color="#3A3450"
         layers={[

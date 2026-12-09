@@ -11,12 +11,12 @@ interface MoonProps {
   glowSize?: number
 }
 
-/** The moon with a soft billboard halo — bright enough to bloom. */
+/** The pink fairytale moon with a soft billboard halo — bright enough to bloom. */
 export default function Moon({
   position = [-30, 36, -75],
   radius = 2.4,
-  color = '#F2EFE4',
-  glowColor = '#BFD4FF',
+  color = '#F7E4EE',
+  glowColor = '#F5B8CE',
   glowSize = 15,
 }: MoonProps) {
   const glowRef = useRef<THREE.Mesh>(null)

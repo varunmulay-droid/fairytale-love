@@ -69,11 +69,11 @@ export default function CastleScene() {
       <directionalLight position={[-24, 30, -60]} intensity={0.9} color="#BFD4FF" />
 
       <Lake
-        deep="#0A1626"
-        shallow="#1C3A5E"
+        deep="#191233"
+        shallow="#3E2A55"
         skyColor={mood.skyHorizon}
         lightDir={[-30, 36, -75]}
-        lightColor="#BFD4FF"
+        lightColor="#F5B8CE"
       />
 
       <Castle position={[11, 0, -48]} scale={1.35} />
@@ -85,10 +85,10 @@ export default function CastleScene() {
       ))}
 
       <Fireflies
-        count={low ? 110 : 200}
+        count={low ? 90 : 150}
         area={[28, 1.6, 26]}
         yBase={0.5}
-        color="#9FD8FF"
+        color="#F5C4DC"
         size={8}
         speed={0.5}
       />

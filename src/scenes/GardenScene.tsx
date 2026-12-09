@@ -7,6 +7,7 @@ import Butterflies from '../components/scene/Butterflies'
 import Petals from '../components/scene/Petals'
 import GodRays from '../components/scene/GodRays'
 import GroundMist from '../components/scene/GroundMist'
+import TeddyBears from '../components/scene/TeddyBears'
 import { createGround, fbm2, mulberry32 } from '../three/terrain'
 import { MOODS } from '../config/palette'
 import { useFairytale } from '../state/store'
@@ -115,9 +116,9 @@ export default function GardenScene() {
       <fogExp2 attach="fog" args={[mood.fog, mood.fogDensity]} />
       <SkyDome mood={mood} />
 
-      <hemisphereLight args={['#A8C4E8', '#3A4A2E', 0.7]} />
-      <directionalLight position={[30, 22, 18]} intensity={1.8} color="#FFD9A0" />
-      <ambientLight intensity={0.25} color="#7C93B8" />
+      <hemisphereLight args={['#C0AEE0', '#3A4A2E', 0.7]} />
+      <directionalLight position={[30, 22, 18]} intensity={1.8} color="#FFDCE8" />
+      <ambientLight intensity={0.25} color="#9A93C0" />
 
       <mesh geometry={ground.geometry} material={groundMat} />
 
@@ -126,12 +127,15 @@ export default function GardenScene() {
         <torusGeometry args={[3.4, 0.3, 10, 48, Math.PI]} />
       </mesh>
 
+      {/* the teddy bears on their rose picnic blanket */}
+      <TeddyBears position={[2.7, 1.4]} heightAt={ground.heightAt} rotationY={-0.55} />
+
       <Flowers positions={flowerPositions} size={6.5} />
-      <Butterflies count={low ? 3 : 5} center={[0, 2.2, -3]} radius={[7, 6]} height={1.4} />
-      <Petals count={low ? 120 : 220} area={[22, 18]} />
-      <GodRays count={low ? 5 : 8} origin={[9, 15, 7]} spread={12} length={16} intensity={0.5} lean={0.3} color="#FFE3AE" />
+      <Butterflies count={low ? 3 : 4} center={[0, 2.2, -3]} radius={[7, 6]} height={1.4} />
+      <Petals count={low ? 90 : 150} area={[22, 18]} />
+      <GodRays count={low ? 4 : 6} origin={[9, 15, 7]} spread={12} length={16} intensity={0.5} lean={0.3} color="#FFC9DD" />
       <GroundMist
-        color="#E4DEC9"
+        color="#E8D4DC"
         layers={[
           { y: 0.4, opacity: 0.22, size: 60 },
           { y: 1.0, opacity: 0.14, size: 72 },

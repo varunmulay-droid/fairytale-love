@@ -3,7 +3,7 @@ import * as THREE from 'three'
 import { flowersVertexShader, flowersFragmentShader } from '../../shaders/particles'
 import { sharedTime } from '../../three/sharedTime'
 
-const DEFAULT_PALETTE = ['#FF9BB3', '#FFD98C', '#B9A0F0', '#FFF3E0']
+const DEFAULT_PALETTE = ['#FF9BB3', '#FF7EB6', '#FFC4D6', '#F5A8C0', '#B9A0F0', '#FFF3E0']
 
 interface FlowersProps {
   positions: [number, number, number][]

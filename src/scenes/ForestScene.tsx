@@ -106,26 +106,27 @@ export default function ForestScene() {
       <color attach="background" args={[mood.skyBottom]} />
       <fogExp2 attach="fog" args={[mood.fog, mood.fogDensity]} />
       <SkyDome mood={mood} />
-      <Stars count={low ? 200 : 380} />
+      <Stars count={low ? 160 : 260} />
 
-      <hemisphereLight args={['#4A6B85', '#1B2B1F', 0.55]} />
-      <directionalLight position={[-20, 24, -30]} intensity={1.5} color="#FFC97A" />
-      <ambientLight intensity={0.22} color="#33506B" />
+      <hemisphereLight args={['#6B6BA0', '#1B2B1F', 0.55]} />
+      <directionalLight position={[-20, 24, -30]} intensity={1.5} color="#FFC9C0" />
+      <ambientLight intensity={0.22} color="#3A3A6B" />
 
       <mesh geometry={ground.geometry} material={groundMat} />
       <Trees placement={placement} heightAt={ground.heightAt} />
       <HeroTree position={[0, 0, -16]} heightAt={ground.heightAt} />
 
       <GodRays
-        count={low ? 5 : 8}
+        count={low ? 4 : 6}
         origin={[-9, 14, -14]}
         spread={13}
         length={17}
         intensity={0.4}
         lean={-0.34}
+        color="#FFCFC2"
       />
-      <Fireflies count={low ? 240 : 520} area={[24, 3.4, 22]} yBase={0.35} color="#FFD98C" size={11} />
-      <GroundMist color="#8FA8BC" />
+      <Fireflies count={low ? 180 : 360} area={[24, 3.4, 22]} yBase={0.35} color="#FFD9C4" size={11} />
+      <GroundMist color="#B09CB8" />
       <Butterflies
         count={2}
         colors={[['#3EDDC4', '#BFF3E8']]}

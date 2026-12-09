@@ -1,6 +1,6 @@
 /**
- * The fairytale's art direction, carried over from chapter one of this project:
- * midnight blue, antique gold, warm parchment and dusty rose.
+ * The fairytale's art direction: midnight blue and antique gold warmed
+ * through with fairytale pink — rose dawns, blush candlelight, a pink moon.
  * Each scene gets its own "mood" — a small lighting and atmosphere recipe.
  */
 
@@ -9,6 +9,8 @@ export const PALETTE = {
   gold: '#C5A36B',
   parchment: '#E8D9C3',
   rose: '#A96F78',
+  pink: '#F5A8C0',
+  pinkDeep: '#C96A8E',
   forestGreen: '#1E3329',
   forestDeep: '#16241D',
 } as const
@@ -31,79 +33,79 @@ export interface Mood {
 }
 
 export const MOODS: Record<SceneId, Mood> = {
-  // I. dawn in the enchanted forest — teal depths, gold light
+  // I. a rose-gold dawn in the enchanted forest
   forest: {
-    skyTop: '#12283C',
-    skyHorizon: '#C98F4E',
-    skyBottom: '#0B1210',
-    fog: '#182631',
+    skyTop: '#1C2246',
+    skyHorizon: '#E89AB4',
+    skyBottom: '#0E1016',
+    fog: '#241F35',
     fogDensity: 0.026,
-    sunColor: '#FFC97A',
+    sunColor: '#FFC9A6',
     sunDir: [-0.42, 0.3, -0.86],
     sunDisc: 0.55,
     sunGlow: 0.5,
-    ambientColor: '#33506B',
+    ambientColor: '#3A3A6B',
     ambientIntensity: 0.6,
     aurora: 0,
   },
-  // II. a candlelit void around the ancient book
+  // II. blush candlelight around the ancient book
   book: {
     skyTop: '#0A0C16',
-    skyHorizon: '#241B2E',
+    skyHorizon: '#2E1B33',
     skyBottom: '#040407',
-    fog: '#100C18',
+    fog: '#17101E',
     fogDensity: 0.055,
-    sunColor: '#E8B36B',
+    sunColor: '#E8A8C0',
     sunDir: [0.2, 0.8, 0.35],
     sunDisc: 0.0,
     sunGlow: 0.1,
-    ambientColor: '#26203A',
+    ambientColor: '#2E2038',
     ambientIntensity: 0.4,
     aurora: 0,
   },
-  // III. golden hour in the garden of memories
+  // III. pink afternoon light over the garden of memories
   garden: {
-    skyTop: '#3D6C9C',
-    skyHorizon: '#F2C879',
+    skyTop: '#7C7AC0',
+    skyHorizon: '#F5B8CE',
     skyBottom: '#2E3B1F',
-    fog: '#A9B4BE',
+    fog: '#C4AEC2',
     fogDensity: 0.011,
-    sunColor: '#FFE3AE',
+    sunColor: '#FFE0EA',
     sunDir: [0.55, 0.42, 0.72],
     sunDisc: 1.0,
     sunGlow: 0.55,
-    ambientColor: '#7C93B8',
+    ambientColor: '#9A93C0',
     ambientIntensity: 0.7,
     aurora: 0,
   },
-  // IV. twilight by the castle lake — moon, stars and aurora
+  // IV. twilight by the castle lake — pink moon, rose aurora
   castle: {
-    skyTop: '#0A1026',
-    skyHorizon: '#3E2F55',
+    skyTop: '#140E2E',
+    skyHorizon: '#5E2A5E',
     skyBottom: '#060913',
-    fog: '#101A2E',
+    fog: '#1E1633',
     fogDensity: 0.019,
-    sunColor: '#BFD4FF',
+    sunColor: '#F5C8DE',
     sunDir: [-0.38, 0.5, -0.62],
     sunDisc: 1.0,
     sunGlow: 0.3,
-    ambientColor: '#2A3C66',
+    ambientColor: '#3A2E5E',
     ambientIntensity: 0.55,
-    aurora: 0.85,
+    aurora: 1.0,
   },
   // V. the forever-together sky
   finale: {
-    skyTop: '#060A1A',
-    skyHorizon: '#1D2647',
+    skyTop: '#0E0A22',
+    skyHorizon: '#2E1B45',
     skyBottom: '#04060C',
     fog: '#0A0F22',
     fogDensity: 0.014,
-    sunColor: '#CFE0FF',
+    sunColor: '#F5C0D8',
     sunDir: [0.3, 0.68, -0.42],
     sunDisc: 0.7,
     sunGlow: 0.22,
-    ambientColor: '#33406E',
+    ambientColor: '#40325E',
     ambientIntensity: 0.6,
-    aurora: 0.45,
+    aurora: 0.8,
   },
 }

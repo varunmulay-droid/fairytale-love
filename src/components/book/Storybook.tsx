@@ -1,11 +1,14 @@
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
-import { Float, RoundedBox } from '@react-three/drei'
+import { Float, RoundedBox, useTexture } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import { pageVertexShader, pageFragmentShader } from '../../shaders/book'
 import { sharedTime } from '../../three/sharedTime'
 import { makeHeartGeometry } from '../finale/GoldenHeart'
 import { chapterLocalProgress, easeInOut, remap01 } from '../../state/scroll'
+
+// the antique engraving loads in the background from the first frame
+useTexture.preload('images/dore-fairytale.jpg')
 
 const BOOK_W = 3.3
 const BOOK_D = 4.6
@@ -22,6 +25,19 @@ export default function Storybook({ sceneIndex = 1 }: { sceneIndex?: number }) {
   const pageHinge = useRef<THREE.Group>(null)
   const heartRiser = useRef<THREE.Group>(null)
   const bookLight = useRef<THREE.PointLight>(null)
+
+  // the Doré engraving — a real 1862 fairytale plate, warm as old parchment
+  const engraving = useTexture('images/dore-fairytale.jpg')
+  useEffect(() => {
+    engraving.colorSpace = THREE.SRGBColorSpace
+    engraving.anisotropy = 4
+  }, [engraving])
+  const engravingGeo = useMemo(() => {
+    const g = new THREE.PlaneGeometry(2.3, 3.0)
+    g.rotateX(-Math.PI / 2)
+    return g
+  }, [])
+  useEffect(() => () => engravingGeo.dispose(), [engravingGeo])
 
   const pageUniforms = useMemo(
     () => ({
@@ -133,9 +149,27 @@ export default function Storybook({ sceneIndex = 1 }: { sceneIndex?: number }) {
           <boxGeometry args={[PAGE_W, 0.36, PAGE_D]} />
         </mesh>
 
-        {/* resting pages, lit by the story's golden words */}
+        {/* resting pages, lit by the story's rose-gold words */}
         <mesh position={[1.65, 0.585, 0]} geometry={restPageGeo} material={pageMat} />
-        <mesh position={[-1.65, 0.535, 0]} geometry={restPageGeo} material={pageMat} />
+
+        {/* the left page: an antique engraving of a fairytale forest,
+            framed in gold — the book's oldest memory */}
+        <mesh position={[-1.65, 0.535, 0]} geometry={restPageGeo} material={mats.pages} />
+        <mesh position={[-1.65, 0.542, 0]} geometry={engravingGeo}>
+          <meshBasicMaterial map={engraving} color="#E8D4CE" />
+        </mesh>
+        <mesh position={[-1.65, 0.548, 1.6]} material={mats.gold}>
+          <boxGeometry args={[2.52, 0.012, 0.05]} />
+        </mesh>
+        <mesh position={[-1.65, 0.548, -1.6]} material={mats.gold}>
+          <boxGeometry args={[2.52, 0.012, 0.05]} />
+        </mesh>
+        <mesh position={[-2.92, 0.548, 0]} material={mats.gold}>
+          <boxGeometry args={[0.05, 0.012, 3.28]} />
+        </mesh>
+        <mesh position={[-0.38, 0.548, 0]} material={mats.gold}>
+          <boxGeometry args={[0.05, 0.012, 3.28]} />
+        </mesh>
 
         {/* gold spine */}
         <mesh position={[0, 0.31, 0]} rotation={[Math.PI / 2, 0, 0]} material={mats.gold}>
@@ -173,8 +207,8 @@ export default function Storybook({ sceneIndex = 1 }: { sceneIndex?: number }) {
           <mesh geometry={riserGeo} material={riserMat} />
         </group>
 
-        {/* warm light above the open book */}
-        <pointLight ref={bookLight} position={[0, 3.2, 0.6]} color="#E8B36B" intensity={1.5} decay={0} />
+        {/* blush candlelight above the open book */}
+        <pointLight ref={bookLight} position={[0, 3.2, 0.6]} color="#F0B0C8" intensity={1.5} decay={0} />
       </group>
     </Float>
   )

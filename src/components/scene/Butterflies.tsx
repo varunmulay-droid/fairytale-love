@@ -8,8 +8,8 @@ import {
 import { mulberry32 } from '../../three/terrain'
 
 const DEFAULT_COLORS: [string, string][] = [
+  ['#FF7E9D', '#FFC9D8'], // fairytale rose
   ['#FF9E4F', '#FFD9A0'], // monarch amber
-  ['#FF7E9D', '#FFC9D8'], // rose
   ['#B9A0F0', '#E8DBFF'], // violet mist
 ]
 

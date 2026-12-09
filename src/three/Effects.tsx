@@ -12,13 +12,13 @@ export default function Effects() {
   const high = quality === 'high'
 
   return (
-    <EffectComposer multisampling={high ? 4 : 0}>
+    <EffectComposer multisampling={high ? 2 : 0}>
       <Bloom
-        intensity={high ? 1.1 : 0.7}
-        luminanceThreshold={0.22}
+        intensity={high ? 1.05 : 0.65}
+        luminanceThreshold={high ? 0.22 : 0.3}
         luminanceSmoothing={0.5}
         mipmapBlur
-        radius={0.72}
+        radius={high ? 0.72 : 0.55}
       />
       <Vignette offset={0.22} darkness={0.8} eskil={false} />
       <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />

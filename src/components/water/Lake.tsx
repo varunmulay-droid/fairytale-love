@@ -17,13 +17,13 @@ interface LakeProps {
 export default function Lake({
   size = 420,
   deep = '#0A1626',
-  shallow = '#1C3A5E',
-  skyColor = '#3E2F55',
+  shallow = '#3E2A55',
+  skyColor = '#5E2A5E',
   lightDir = [-30, 36, -75],
-  lightColor = '#BFD4FF',
+  lightColor = '#F5B8CE',
 }: LakeProps) {
   const { geometry, material } = useMemo(() => {
-    const geometry = new THREE.PlaneGeometry(size, size, 110, 110)
+    const geometry = new THREE.PlaneGeometry(size, size, 80, 80)
     geometry.rotateX(-Math.PI / 2)
     const material = new THREE.ShaderMaterial({
       vertexShader: waterVertexShader,

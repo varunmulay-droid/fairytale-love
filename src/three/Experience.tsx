@@ -27,9 +27,14 @@ export default function Experience() {
 
   return (
     <Canvas
-      dpr={[1, 2]}
+      dpr={[1, 1.75]}
       camera={{ fov: 55, near: 0.1, far: 600, position: [0, 3, 22] }}
-      gl={{ antialias: false, powerPreference: 'high-performance', alpha: false }}
+      gl={{
+        antialias: false,
+        powerPreference: 'high-performance',
+        alpha: false,
+        stencil: false,
+      }}
       onCreated={({ gl }) => {
         // tone mapping happens exactly once, inside the EffectComposer
         gl.toneMapping = THREE.NoToneMapping
@@ -37,6 +42,9 @@ export default function Experience() {
       }}
     >
       <PerformanceMonitor
+        // flipflops stops the quality tier oscillating back and forth —
+        // every flip rebuilds particle systems, which itself causes lag
+        flipflops={2}
         onDecline={() => setQuality('low')}
         onIncline={() => setQuality('high')}
       >

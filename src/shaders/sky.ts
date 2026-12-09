@@ -46,7 +46,7 @@ float vnoise(vec2 p) {
 float fbm(vec2 p) {
   float v = 0.0;
   float a = 0.5;
-  for (int i = 0; i < 4; i++) {
+  for (int i = 0; i < 3; i++) {
     v += a * vnoise(p);
     p = p * 2.03 + 19.7;
     a *= 0.5;
@@ -68,7 +68,7 @@ void main() {
   col += uSunColor * pow(d, 7.0) * uSunGlow * 0.28;
   col += uSunColor * pow(d, 1.6) * uSunGlow * 0.06;
 
-  // aurora curtains
+  // aurora curtains — rose and violet
   if (uAurora > 0.001) {
     float band = smoothstep(0.06, 0.3, h) * smoothstep(0.98, 0.42, h);
     if (band > 0.001) {
@@ -76,9 +76,10 @@ void main() {
       float t = uTime * 0.045;
       float w = fbm(uv * 1.35 + vec2(t * 0.9, -t * 0.6));
       float curtain = smoothstep(0.38, 0.9, w + 0.22 * sin(uv.x * 3.2 + t * 2.4));
-      float rays = 0.6 + 0.4 * fbm(uv * vec2(6.0, 1.0) + vec2(0.0, t * 2.0));
-      vec3 aCol = mix(vec3(0.10, 0.68, 0.42), vec3(0.36, 0.22, 0.68), smoothstep(0.2, 0.95, w));
-      aCol = mix(aCol, vec3(0.16, 0.52, 0.78), smoothstep(0.55, 1.0, h));
+      // one cheap noise instead of a second fbm — the rays read the same
+      float rays = 0.6 + 0.4 * vnoise(uv * vec2(6.0, 1.0) + vec2(0.0, t * 2.0));
+      vec3 aCol = mix(vec3(1.0, 0.45, 0.72), vec3(0.46, 0.24, 0.78), smoothstep(0.2, 0.95, w));
+      aCol = mix(aCol, vec3(0.36, 0.30, 0.88), smoothstep(0.55, 1.0, h));
       col += aCol * curtain * rays * band * uAurora * 0.55;
     }
   }

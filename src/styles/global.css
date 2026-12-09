@@ -8,6 +8,8 @@
   --antique-gold: #c5a36b;
   --warm-parchment: #e8d9c3;
   --dusty-rose: #a96f78;
+  --fairytale-pink: #f5a8c0;
+  --pink-deep: #c96a8e;
   --font-script: 'Great Vibes', 'Cormorant Garamond', cursive;
   --font-chapter: 'Cormorant Garamond', Georgia, serif;
   --font-body: 'Lato', 'Helvetica Neue', sans-serif;
@@ -99,8 +101,10 @@ button {
 .loading-script {
   font-family: var(--font-script);
   font-size: clamp(2rem, 6vw, 3.4rem);
-  color: var(--antique-gold);
-  text-shadow: 0 0 34px rgba(197, 163, 107, 0.45);
+  background: linear-gradient(100deg, #f5a8c0, #e8c89a, #f5a8c0);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
   animation: breathe 3.2s ease-in-out infinite;
 }
 
@@ -124,7 +128,7 @@ button {
   display: block;
   width: 38%;
   height: 100%;
-  background: linear-gradient(90deg, transparent, var(--antique-gold), transparent);
+  background: linear-gradient(90deg, transparent, var(--fairytale-pink), transparent);
   animation: slide 1.6s ease-in-out infinite;
 }
 
@@ -190,7 +194,7 @@ button {
   font-size: clamp(0.62rem, 1.6vw, 0.78rem);
   letter-spacing: 0.42em;
   text-transform: uppercase;
-  color: rgba(197, 163, 107, 0.8);
+  color: rgba(245, 168, 192, 0.92);
   margin-bottom: 1.1rem;
 }
 
@@ -199,10 +203,10 @@ button {
   font-weight: 400;
   font-size: clamp(3.4rem, 11vw, 7rem);
   line-height: 1.1;
-  color: var(--antique-gold);
-  text-shadow:
-    0 0 26px rgba(197, 163, 107, 0.5),
-    0 0 90px rgba(197, 163, 107, 0.25);
+  background: linear-gradient(105deg, #f5a8c0 10%, #f7c9d8 38%, #e8c89a 62%, #f5a8c0 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .subtitle {
@@ -230,7 +234,7 @@ button {
 }
 
 .scroll-hint svg {
-  color: var(--antique-gold);
+  color: var(--fairytale-pink);
   animation: bob 2.1s ease-in-out infinite;
 }
 
@@ -266,7 +270,7 @@ button {
   font-size: clamp(0.6rem, 1.5vw, 0.74rem);
   letter-spacing: 0.38em;
   text-transform: uppercase;
-  color: rgba(197, 163, 107, 0.9);
+  color: rgba(245, 168, 192, 0.95);
   margin-bottom: 0.75rem;
 }
 
@@ -316,8 +320,8 @@ button {
 .finale-greeting {
   font-family: var(--font-script);
   font-size: clamp(2.2rem, 6vw, 3.4rem);
-  color: var(--antique-gold);
-  text-shadow: 0 0 30px rgba(197, 163, 107, 0.4);
+  color: var(--fairytale-pink);
+  text-shadow: 0 0 30px rgba(245, 168, 192, 0.4);
   margin-bottom: 1.2rem;
 }
 
@@ -373,9 +377,9 @@ button {
   font-family: var(--font-chapter);
   font-size: clamp(1.05rem, 2.4vw, 1.25rem);
   letter-spacing: 0.08em;
-  color: var(--antique-gold);
-  background: rgba(197, 163, 107, 0.08);
-  border: 1.5px solid rgba(197, 163, 107, 0.75);
+  color: var(--fairytale-pink);
+  background: rgba(245, 168, 192, 0.1);
+  border: 1.5px solid rgba(245, 168, 192, 0.75);
   border-radius: 999px;
   cursor: pointer;
   transition: background 0.35s ease, box-shadow 0.35s ease, transform 0.35s ease;
@@ -383,8 +387,8 @@ button {
 
 .btn-yes:hover,
 .btn-yes:focus-visible {
-  background: rgba(197, 163, 107, 0.2);
-  box-shadow: 0 0 34px rgba(197, 163, 107, 0.35);
+  background: rgba(245, 168, 192, 0.22);
+  box-shadow: 0 0 34px rgba(245, 168, 192, 0.4);
   transform: translateY(-2px);
   outline: none;
 }
@@ -400,8 +404,8 @@ button {
 .afterglow {
   font-family: var(--font-script);
   font-size: clamp(1.6rem, 4.6vw, 2.6rem);
-  color: var(--antique-gold);
-  text-shadow: 0 0 30px rgba(197, 163, 107, 0.5);
+  color: var(--fairytale-pink);
+  text-shadow: 0 0 30px rgba(245, 168, 192, 0.5);
 }
 
 .btn-replay {
@@ -423,8 +427,8 @@ button {
 }
 
 .btn-replay:hover {
-  color: var(--antique-gold);
-  border-color: var(--antique-gold);
+  color: var(--fairytale-pink);
+  border-color: var(--fairytale-pink);
 }
 
 /* ---- chapter dots -------------------------------------------------------- */
@@ -456,11 +460,11 @@ button {
 }
 
 .dot.is-active {
-  background: var(--antique-gold);
-  box-shadow: 0 0 12px rgba(197, 163, 107, 0.8);
+  background: var(--fairytale-pink);
+  box-shadow: 0 0 12px rgba(245, 168, 192, 0.8);
 }
 
-/* ---- golden veil (scene transitions) ------------------------------------- */
+/* ---- rose veil (scene transitions) --------------------------------------- */
 
 .veil {
   position: fixed;
@@ -469,7 +473,7 @@ button {
   pointer-events: none;
   opacity: 0;
   background:
-    radial-gradient(120% 100% at 50% 40%, rgba(197, 163, 107, 0.22) 0%, rgba(23, 27, 38, 0.9) 58%, #171b26 100%);
+    radial-gradient(120% 100% at 50% 40%, rgba(245, 168, 192, 0.24) 0%, rgba(23, 27, 38, 0.9) 58%, #171b26 100%);
   transition: opacity 0.62s ease-out;
 }
 

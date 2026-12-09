@@ -42,17 +42,17 @@ export default function FinaleScene() {
       <color attach="background" args={[mood.skyBottom]} />
       <fogExp2 attach="fog" args={[mood.fog, mood.fogDensity]} />
       <SkyDome mood={mood} />
-      <Stars count={low ? 1200 : 2200} />
+      <Stars count={low ? 800 : 1400} />
 
-      <ambientLight intensity={0.55} color="#33406E" />
-      <directionalLight position={[16, 24, -30]} intensity={0.7} color="#CFE0FF" />
+      <ambientLight intensity={0.55} color="#40325E" />
+      <directionalLight position={[16, 24, -30]} intensity={0.7} color="#F5C0D8" />
 
-      <GoldenHeart position={[0, 3.4, 0]} count={low ? 800 : 1500} />
+      <GoldenHeart position={[0, 3.4, 0]} count={low ? 700 : 1200} />
       <Fireflies
-        count={low ? 140 : 260}
+        count={low ? 100 : 180}
         area={[18, 5, 14]}
         yBase={0.3}
-        color="#FFD98C"
+        color="#FFD9E2"
         size={9}
         speed={0.45}
       />
