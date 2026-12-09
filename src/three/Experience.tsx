@@ -33,7 +33,8 @@ export default function Experience() {
         antialias: false,
         powerPreference: 'high-performance',
         alpha: false,
-        stencil: false,
+        // stencil left at the driver default: some integrated-GPU drivers
+        // misbehave with stencil-less contexts + MSAA post-processing
       }}
       onCreated={({ gl }) => {
         // tone mapping happens exactly once, inside the EffectComposer
