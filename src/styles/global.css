@@ -1,0 +1,22 @@
+:root {
+  --midnight-blue: #171B26;
+  --antique-gold: #C5A36B;
+  --warm-parchment: #E8D9C3;
+  --dusty-rose: #A96F78;
+  --font-title: 'Playfair Display', serif;
+  --font-chapter: 'Cormorant Garamond', serif;
+  --font-body: 'Lato', sans-serif;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: var(--font-body); background-color: var(--midnight-blue); color: var(--warm-parchment); overflow: hidden; }
+.scene-container { width: 100vw; height: 100vh; position: relative; }
+.scene-fullscreen { width: 100%; height: 100%; position: relative; }
+.overlay-content { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; z-index: 10; text-align: center; padding: 2rem; }
+.overlay-content.bottom { justify-content: flex-end; padding-bottom: 10%; }
+.main-title { font-family: var(--font-title); font-size: clamp(2.5rem, 6vw, 5rem); color: var(--antique-gold); text-shadow: 0 0 40px rgba(197, 163, 107, 0.5); margin-bottom: 1rem; }
+.emotional-text { font-family: var(--font-chapter); font-style: italic; font-size: clamp(1.2rem, 2.5vw, 1.8rem); color: var(--dusty-rose); margin-bottom: 3rem; }
+.btn-primary { pointer-events: auto; background: rgba(197, 163, 107, 0.15); border: 2px solid var(--antique-gold); color: var(--antique-gold); padding: 1rem 3rem; font-family: var(--font-chapter); font-size: 1.2rem; cursor: pointer; border-radius: 4px; transition: all 0.3s ease; }
+.btn-primary:hover { background: rgba(197, 163, 107, 0.3); transform: translateY(-2px); }
+.loading-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--midnight-blue); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 9999; }
+.body-text { font-family: var(--font-body); font-size: 1rem; color: var(--warm-parchment); }
+.chapter-title { font-family: var(--font-chapter); color: var(--antique-gold); }
